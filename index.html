@@ -1,69 +1,999 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#100b1b">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#160d24">
 <title>ليلة الجرأة</title>
-<style>
-:root{--bg:#100b1b;--panel:#1b1329;--panel2:#261938;--gold:#e8bd65;--pink:#ef9cc5;--muted:#b9adc9;--line:#463356}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#42214d 0,#100b1b 48%);color:#fff;font-family:Tahoma,Arial,sans-serif;min-height:100vh}header{text-align:center;padding:24px 16px 14px}h1{margin:0;color:var(--gold);font-size:30px;text-shadow:0 0 18px #b65b9c}header p{color:var(--muted);margin:8px 0 0;font-size:13px}.wrap{max-width:620px;margin:auto;padding:0 14px 32px}.panel{background:linear-gradient(145deg,#241632,#171020);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 10px 28px #0005}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.muted{color:var(--muted);font-size:13px}.gold{color:var(--gold)}button{border:0;border-radius:13px;padding:12px 14px;background:linear-gradient(135deg,#9b4c91,#633c83);color:#fff;font-weight:bold;font-size:14px;cursor:pointer}button.secondary{background:#332443;border:1px solid #5b456d}button.goldbtn{background:linear-gradient(135deg,#d9ad58,#9b6b32);color:#201326}button:disabled{opacity:.4}.stagegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stage{background:#241832;border:1px solid #493456;border-radius:14px;padding:12px;text-align:right;color:#fff}.stage.active{border:1px solid var(--gold);box-shadow:0 0 12px #d6a64a44}.stage small{display:block;color:var(--muted);margin-top:5px}.stars{color:var(--gold);letter-spacing:2px}.big{font-size:40px;text-align:center;margin:8px}.challenge{font-size:19px;line-height:1.8;text-align:center;min-height:90px;display:grid;place-items:center;padding:8px}.pill{display:inline-block;background:#352342;border:1px solid #60436e;color:#f2d5ee;padding:6px 10px;border-radius:20px;font-size:12px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{width:100%}input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #60466f;background:#130e1d;color:white;margin:6px 0;font-size:14px} .hidden{display:none}.progress{height:8px;background:#392943;border-radius:10px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,#bd6db1,#e8bd65);width:0}.scorebox{background:#160f20;border:1px solid #493456;border-radius:14px;padding:12px;flex:1;min-width:120px;text-align:center}.scorebox strong{display:block;color:var(--gold);font-size:23px;margin:6px}.counterbtn{padding:7px 12px;margin:2px}.foot{text-align:center;color:#8f829e;font-size:11px;padding:12px}.toast{color:#f7dca1;text-align:center;min-height:22px;font-size:13px}
-</style></head>
-<body><header><h1>🌙 ليلة الجرأة</h1><p>لعبة زوجية • 10 مراحل • تعمل بدون إنترنت</p></header>
-<div class="wrap">
-<div class="row" style="margin:10px 0"><button class="goldbtn" id="showGame" style="flex:1">🎮 شاشة اللعب</button><button class="secondary" id="showStats" style="flex:1">📊 الإحصائيات</button></div>
-<section class="panel"><b>👑 أسماء اللاعبين</b><p class="muted">اكتبوا اسم اللاعب الأول واسم شريكته/شريكه. تُحفظ الأسماء على هذا الجهاز.</p><div class="row"><div style="flex:1;min-width:130px"><label class="muted">اللاعب الأول</label><input id="player1" maxlength="24" placeholder="اسمك"></div><div style="flex:1;min-width:130px"><label class="muted">الشريك / الشريكة</label><input id="player2" maxlength="24" placeholder="اسم الشريك"></div></div><button class="goldbtn" id="saveNames">حفظ الأسماء</button><div class="toast" id="namesToast"></div></section>
-<section class="panel"><b>🎯 لوحة العدادات والتحكم</b><p class="muted">عدّلوا النقاط يدوياً، اختاروا صاحب الدور، وتابعوا الوقت والجولات.</p><div class="row"><div class="scorebox"><span id="p1Label">اللاعب الأول</span><strong id="p1Score">0</strong><button class="counterbtn" data-score="p1" data-delta="1">+ نقطة</button><button class="counterbtn secondary" data-score="p1" data-delta="-1">− نقطة</button></div><div class="scorebox"><span id="p2Label">الشريك / الشريكة</span><strong id="p2Score">0</strong><button class="counterbtn" data-score="p2" data-delta="1">+ نقطة</button><button class="counterbtn secondary" data-score="p2" data-delta="-1">− نقطة</button></div></div><div class="row" style="margin-top:12px"><div style="flex:1;min-width:130px"><label class="muted">الدور الحالي</label><select id="turn"><option value="p1">اللاعب الأول</option><option value="p2">الشريك / الشريكة</option><option value="both">الاثنان معاً</option></select></div><div style="flex:1;min-width:130px"><label class="muted">عداد الوقت (ثوانٍ)</label><input id="timerSeconds" type="number" min="10" max="600" value="60"></div></div><div class="row"><button id="timerStart" class="goldbtn">▶ بدء المؤقت</button><button id="timerStop" class="secondary">إيقاف / تصفير</button><span class="pill" id="timerDisplay">01:00</span></div><div class="row" style="margin-top:8px"><span class="pill" id="roundCounter">الجولات المكتملة: 0 / 50</span><span class="pill" id="stageCounter">المراحل المكتملة: 0 / 10</span></div></section>
-<section class="panel hidden" id="statsPage"><div class="row between"><b>📊 إحصائيات الليلة</b><span class="pill">تُحدّث تلقائياً</span></div>
-<p class="muted">كل الأرقام تخص هذه الليلة. التحديات والعقوبات المخصصة تبقى محفوظة حتى بعد بدء ليلة جديدة.</p>
-<div class="row"><div class="scorebox"><span id="statsP1Name">اللاعب الأول</span><strong id="s1Challenges">0</strong><small class="muted">تحديات منفذة</small><strong id="s1Penalties">0</strong><small class="muted">عقوبات منفذة</small><strong id="s1Skips">0</strong><small class="muted">مرات تخطي</small><strong id="s1Jokers">0</strong><small class="muted">جوكر مستخدم</small><strong id="s1Wins">0</strong><small class="muted">انتصارات</small><button class="secondary" id="penaltyP1">＋ تسجيل عقوبة</button><button class="secondary" id="winP1">🏆 تسجيل فوز</button></div>
-<div class="scorebox"><span id="statsP2Name">الشريك / الشريكة</span><strong id="s2Challenges">0</strong><small class="muted">تحديات منفذة</small><strong id="s2Penalties">0</strong><small class="muted">عقوبات منفذة</small><strong id="s2Skips">0</strong><small class="muted">مرات تخطي</small><strong id="s2Jokers">0</strong><small class="muted">جوكر مستخدم</small><strong id="s2Wins">0</strong><small class="muted">انتصارات</small><button class="secondary" id="penaltyP2">＋ تسجيل عقوبة</button><button class="secondary" id="winP2">🏆 تسجيل فوز</button></div></div>
-<div class="row" style="margin-top:10px"><div class="scorebox"><span>🤝 مرات التعادل</span><strong id="tiesCount">0</strong><button class="secondary" id="tieRound">تسجيل تعادل</button></div><div class="scorebox"><span>✍️ إضافات مخصصة</span><strong id="customTotal">0</strong><small class="muted" id="customBreakdown">0 تحديات • 0 عقوبات</small></div></div>
-<div class="row" style="margin-top:10px"><button class="goldbtn" id="newNight">🌙 بدء ليلة جديدة</button><button class="secondary" id="clearStats">تصفير العدادات</button></div><p class="muted">تسجيل الفوز والتعادل والعقوبة يتم يدوياً عند انتهاء الجولة أو تنفيذ العقوبة، لتجنب احتسابها بالخطأ.</p><div class="toast" id="statsToast"></div></section>
-<section class="panel"><div class="row between"><div><b>تقدمكما</b><div class="muted" id="summary">المرحلة 1 من 10</div></div><div style="text-align:left"><div class="stars" id="totalStars">☆☆☆☆☆☆☆☆☆☆</div><small class="muted">النجوم المكتسبة</small></div></div><div class="progress"><span id="bar"></span></div><div class="row between"><span class="pill">⭐ كل مرحلة حتى 3 نجوم</span><span class="pill" id="points">النقاط: 0</span></div></section>
-<section class="panel"><b>اختاروا المرحلة</b><p class="muted">كل مرحلة فيها 5 جولات أساسية، ويمكن إعادة لعبها.</p><div class="stagegrid" id="stages"></div></section>
-<section class="panel" id="game"><div class="row between"><span class="pill" id="stageLabel">المرحلة 1</span><span class="pill" id="roundLabel">الجولة 1 من 5</span></div><div class="challenge" id="challenge">اضغطوا «ابدأ الجولة» لعرض أول تحدٍّ.</div><div class="toast" id="toast"></div><div class="actions"><button class="goldbtn" id="draw">ابدأ الجولة</button><button class="secondary" id="skip">تخطي / تبديل</button><button class="secondary" id="done">أنجزنا التحدي + نقطة</button><button class="secondary" id="joker">🃏 استخدم جوكر</button></div><div class="row" style="margin-top:10px"><button class="secondary" id="wheel" style="flex:1">🎡 عجلة الحظ</button><button class="secondary" id="dice" style="flex:1">🎲 النرد</button></div></section>
-<section class="panel"><div class="row between"><b>🃏 كروت الجوكر</b><span class="pill" id="jokerCount">3 كروت متاحة</span></div><p class="muted">الحماية: تخطي بلا خسارة • التبديل: اسحب تحدياً آخر • المفاجأة: اختاروا تحدياً إضافياً • استراحة: توقفوا متى شئتم.</p><div class="row"><button class="secondary" id="addJoker">إضافة جوكر</button><button class="secondary" id="reset">🌙 ليلة جديدة</button></div></section>
-<section class="panel"><b>✍️ تحديات وعقوبات مخصصة</b><p class="muted">أضيفوا تحدياً أو عقوبة في أي مرحلة. اختاروا المرحلة الحالية أو اجعلوها متاحة في كل المراحل. كل إضافة محفوظة على الجهاز ويمكن حذفها.</p><label class="muted">نوع الإضافة</label><select id="customKind"><option value="challenge">تحدٍّ جديد</option><option value="penalty">عقوبة متفق عليها</option></select><label class="muted">الفئة</label><select id="customType"><option>رومانسي</option><option>مرح</option><option>جريء</option><option>سؤال صريح</option><option>مفاجأة</option></select><label class="muted">تظهر في</label><select id="customStage"><option value="current">المرحلة الحالية فقط</option><option value="all">كل المراحل</option><option value="0">1. البداية</option><option value="1">2. الدلال</option><option value="2">3. المرح</option><option value="3">4. الجرأة</option><option value="4">5. التقارب</option><option value="5">6. المفاجآت</option><option value="6">7. الأسرار</option><option value="7">8. التحدي</option><option value="8">9. المواجهة</option><option value="9">10. النهائي</option></select><input id="customText" maxlength="180" placeholder="اكتبوا التحدي أو العقوبة المتفق عليها..."><button class="goldbtn" id="addCustom">＋ إضافة وحفظ</button><div class="row" style="margin-top:10px"><button class="secondary" id="drawPenalty">🎯 اسحب عقوبة</button></div><div id="customList" class="muted" style="margin-top:10px;line-height:2"></div></section>
-<section class="panel"><b>⭐ تقييم المرحلة</b><p class="muted">نجمة عند إكمال المرحلة، ونجمتان عند إنهاء 4 جولات، وثلاث نجوم عند إنهاء الجولات الخمس مع تحدٍّ إضافي.</p><div class="stars" id="stageStars" style="font-size:26px">☆☆☆</div><button class="goldbtn" id="bonusStar">⭐ تحدي إضافي للحصول على النجمة الثالثة</button></section>
-<div class="foot">اللعب للبالغين وبالتراضي فقط. لكل طرف حق التخطي أو التوقف دون ضغط. التقدم محفوظ على هذا الجهاز.</div>
-</div>
-<script>
-const stages=[['البداية','تعارف ورومانسية'],['الدلال','حب واهتمام'],['المرح','ضحك ومنافسة'],['الجرأة','جرأة خفيفة'],['التقارب','اعترافات وذكريات'],['المفاجآت','حظ وجوكر'],['الأسرار','أسئلة صريحة'],['التحدي','تحديات للزوجين'],['المواجهة','منافسة وعقوبات متفق عليها'],['النهائي','جولات متنوعة وجائزة']];
-const base=[
-['قولوا لبعض أجمل صفة تلاحظونها في الطرف الآخر.','احكوا عن أول انطباع أخذتموه عن بعض.','اختاروا أغنية تذكّركم ببداية علاقتكم.','كل طرف يذكر ذكرى جميلة لا ينساها.','قدّموا مجاملة صادقة من القلب.'],
-['حضّروا مشروباً للطرف الآخر.','امنحوا بعضكم دقيقة من الاهتمام دون مقاطعة.','اذكروا ثلاثة أشياء تجعل الطرف الآخر مميزاً.','اختاروا لقب دلال جديداً لبعضكم.','خططوا لموعد بسيط في البيت.'],
-['قلّدوا طريقة ضحك الطرف الآخر بلطف.','احكوا موقفاً مضحكاً حصل بينكم.','مثّلوا مشهداً من فيلم وعلى الآخر تخمينه.','تحدي النظرات: من يضحك أولاً يخسر.','كل طرف يخترع سؤالاً طريفاً للآخر.'],
-['همسوا بمجاملة جريئة لكن محترمة.','اختاروا رقصة قصيرة معاً.','تحدي نظرات لمدة 30 ثانية.','اسألوا سؤالاً جريئاً يحق للطرف الآخر تجاوزه.','اختاروا تحدياً رومانسياً من اقتراح الطرف الآخر.'],
-['ما أكثر لحظة شعرت فيها أنكما فريق واحد؟','اذكروا شيئاً تتمنون تجربته معاً.','كل طرف يصف موعده المثالي مع الآخر.','احكوا عن موقف جعلكم تشعرون بالامتنان.','اتفقوا على عادة لطيفة تبدؤونها معاً.'],
-['اسحبوا تحدياً من العجلة.','بدّلوا الأدوار في اختيار الجولة التالية.','امنحوا الطرف الآخر بطاقة حماية.','اختاروا بين سؤال صريح أو تحدٍّ مرح.','اسحبوا بطاقة جوكر مفاجأة.'],
-['ما الشيء الذي تتمنّى أن يفهمه الطرف الآخر عنك أكثر؟','ما أجمل مجاملة تتذكرها؟','ما مغامرة تتمنيان خوضها معاً؟','ما الشيء الذي يجعلك تشعر بالتقدير؟','كل طرف يشارك أمنية لطيفة للمستقبل.'],
-['اختاروا تحدياً تعاونياً وأنجزوه معاً.','كل طرف يذكر شيئاً جديداً يريد تعلمه مع الآخر.','تحدي تمثيل موقف رومانسي من 20 ثانية.','اكتبوا رسالة قصيرة وتبادلوها.','اختاروا نشاطاً ممتعاً لمدة خمس دقائق.'],
-['الفائز بالنرد يختار فئة الجولة التالية.','كل طرف يقترح عقوبة مرحة وآمنة ويختار الآخر قبولها أو تبديلها.','تحدي سرعة: اذكروا خمسة أشياء تحبونها في بعض.','اسحبوا بطاقة مفاجأة أو استخدموا جوكر.','اتفقوا على مكافأة لطيفة للفائز.'],
-['كل طرف يختار أجمل تحدٍّ من الليلة ويعيده.','قولوا شيئاً تقدّرونه في علاقتكما.','اختاروا جائزة مشتركة تستحقونها معاً.','جولة حرة: اخترعوا تحدياً جديداً بالتراضي.','احتفلوا بإكمال اللعبة بصورة أو ذكرى جميلة.']
-];
-const types=['❤️ رومانسي','😄 مرح','🔥 جريء','🤫 سؤال صريح','🎁 مفاجأة'];
-let state=JSON.parse(localStorage.getItem('lj_state')||'null')||{stage:0,round:0,points:0,p1Name:'',p2Name:'',p1Score:0,p2Score:0,turn:'p1',jokers:3,stars:Array(10).fill(0),done:Array(10).fill(0),custom:[],used:[],stats:{p1:{challenges:0,penalties:0,skips:0,jokers:0,wins:0},p2:{challenges:0,penalties:0,skips:0,jokers:0,wins:0},ties:0}};let current='';
-state.stats=state.stats||{p1:{},p2:{},ties:0};['p1','p2'].forEach(k=>{state.stats[k]=state.stats[k]||{};['challenges','penalties','skips','jokers','wins'].forEach(x=>state.stats[k][x]=Number(state.stats[k][x]||0))});state.stats.ties=Number(state.stats.ties||0);
-const $=id=>document.getElementById(id);function save(){localStorage.setItem('lj_state',JSON.stringify(state));render()}
-function render(){ $('customStage').value='current'; $('summary').textContent=`المرحلة ${state.stage+1} من 10 • الجولة ${Math.min(state.round+1,5)} من 5`;$('points').textContent='النقاط: '+state.points;$('player1').value=state.p1Name||'';$('player2').value=state.p2Name||'';$('p1Label').textContent=state.p1Name||'اللاعب الأول';$('p2Label').textContent=state.p2Name||'الشريك / الشريكة';$('p1Score').textContent=state.p1Score||0;$('p2Score').textContent=state.p2Score||0;$('turn').value=state.turn||'p1';$('roundCounter').textContent='الجولات المكتملة: '+state.done.reduce((a,b)=>a+b,0)+' / 50';$('stageCounter').textContent='المراحل المكتملة: '+state.stars.filter(x=>x>0).length+' / 10';$('jokerCount').textContent=state.jokers+' كروت متاحة';$('bar').style.width=((state.stage*5+state.round)/50*100)+'%';$('totalStars').textContent='★'.repeat(state.stars.reduce((a,b)=>a+b,0))+'☆'.repeat(Math.max(0,30-state.stars.reduce((a,b)=>a+b,0))).slice(0,10);$('stageStars').textContent='★'.repeat(state.stars[state.stage])+'☆'.repeat(3-state.stars[state.stage]);$('stageLabel').textContent=`المرحلة ${state.stage+1}: ${stages[state.stage][0]}`;$('roundLabel').textContent=`الجولة ${Math.min(state.round+1,5)} من 5`;$('stages').innerHTML=stages.map((s,i)=>`<button class="stage ${i===state.stage?'active':''}" data-stage="${i}">${i+1}. ${s[0]}<small>${s[1]}</small><small class="stars">${'★'.repeat(state.stars[i])}${'☆'.repeat(3-state.stars[i])}</small></button>`).join('');document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{state.stage=+b.dataset.stage;state.round=state.done[state.stage]||0;current='';$('challenge').textContent='اضغطوا «ابدأ الجولة» لعرض تحدٍّ.';save()});$('customList').innerHTML=state.custom.length?state.custom.map((x,i)=>`<div class="row between" style="border-top:1px solid #463356;padding:6px 0"><span>${x.kind==='penalty'?'⚖️ عقوبة':'✦ تحدٍّ'} • ${x.text} <small>(${x.stage==='all'?'كل المراحل':x.stage==='current'?'مرحلتها عند الإضافة':stages[Number(x.stage)]?.[0]||'مرحلة'})</small></span><button class="secondary" data-delcustom="${i}">حذف</button></div>`).join(''):'لا توجد إضافات بعد.';document.querySelectorAll('[data-delcustom]').forEach(b=>b.onclick=()=>{state.custom.splice(+b.dataset.delcustom,1);save()});
-$('statsP1Name').textContent=state.p1Name||'اللاعب الأول';$('statsP2Name').textContent=state.p2Name||'الشريك / الشريكة';
-[['s1Challenges','p1','challenges'],['s1Penalties','p1','penalties'],['s1Skips','p1','skips'],['s1Jokers','p1','jokers'],['s1Wins','p1','wins'],['s2Challenges','p2','challenges'],['s2Penalties','p2','penalties'],['s2Skips','p2','skips'],['s2Jokers','p2','jokers'],['s2Wins','p2','wins']].forEach(([id,k,x])=>$(id).textContent=state.stats[k][x]||0);
-$('tiesCount').textContent=state.stats.ties;$('customTotal').textContent=state.custom.length;$('customBreakdown').textContent=state.custom.filter(x=>x.kind==='challenge').length+' تحديات • '+state.custom.filter(x=>x.kind==='penalty').length+' عقوبات'}
-function pick(){let list=[...base[state.stage],...state.custom.filter(x=>x.kind!=='penalty'&&(x.stage==='all'||x.stage==='current'||Number(x.stage)===state.stage)).map(x=>x.text)];let available=list.filter(x=>!state.used.includes(state.stage+':'+x));if(!available.length){state.used=state.used.filter(x=>!x.startsWith(state.stage+':'));available=list}let t=available[Math.floor(Math.random()*available.length)];state.used.push(state.stage+':'+t);return t}
-$('draw').onclick=()=>{current=pick();$('challenge').textContent=current;$('toast').textContent='';};$('skip').onclick=()=>{if(state.turn==='p1'||state.turn==='both')state.stats.p1.skips++;if(state.turn==='p2'||state.turn==='both')state.stats.p2.skips++;current=pick();$('challenge').textContent=current;$('toast').textContent='تم تبديل التحدي.';save()};$('done').onclick=()=>{if(!current){$('toast').textContent='ابدؤوا الجولة أولاً.';return}state.points++;if(state.turn==='p1'||state.turn==='both')state.stats.p1.challenges++;if(state.turn==='p2'||state.turn==='both')state.stats.p2.challenges++;state.round++;state.done[state.stage]=Math.max(state.done[state.stage],state.round);if(state.round>=5){state.stars[state.stage]=Math.max(state.stars[state.stage],state.round>=5?2:1);$('toast').textContent='أحسنتم! أنهيتم جولات المرحلة. يمكنكم إضافة تحدٍّ اختياري للنجمة الثالثة.';state.round=5}else{$('toast').textContent='تم تسجيل النقطة! الجولة التالية جاهزة.'}current='';$('challenge').textContent=state.round>=5?'اكتملت الجولات الخمس! اختاروا مرحلة أخرى أو أعيدوا اللعب.':'اضغطوا «ابدأ الجولة» للجولة التالية.';save()};$('joker').onclick=()=>{if(state.jokers<=0){$('toast').textContent='ما ضل كروت جوكر. أضيفوا كرتاً إذا اتفقتوا.';return}state.jokers--;if(state.turn==='p1'||state.turn==='both')state.stats.p1.jokers++;if(state.turn==='p2'||state.turn==='both')state.stats.p2.jokers++;$('toast').textContent='🃏 استخدمتم جوكر حماية: تخطّوا التحدي أو بدّلوه.';save()};$('addJoker').onclick=()=>{state.jokers++;save();$('toast').textContent='أضيف كرت جوكر جديد.'};$('wheel').onclick=()=>{let a=['❤️ تحدي رومانسي','😄 تحدي مرح','🔥 تحدي جريء محترم','🤫 سؤال صريح','🃏 اسحبوا جوكر','🔄 بدّلوا الأدوار','🎁 اختاروا مكافأة مشتركة','⏸️ استراحة قصيرة'];$('challenge').textContent='🎡 '+a[Math.floor(Math.random()*a.length)];$('toast').textContent='نتيجة عجلة الحظ!'};$('dice').onclick=()=>{let n=1+Math.floor(Math.random()*6);$('challenge').textContent='🎲 النرد: '+n+' — '+(['ابدؤوا تحدياً','اسألوا سؤالاً','اختاروا جائزة','بدّلوا الأدوار','اسحبوا جوكر','اختاروا تحدياً معاً'][n-1]);$('toast').textContent=''};
-$('addCustom').onclick=()=>{let t=$('customText').value.trim();if(!t)return;let stage=$('customStage').value;if(stage==='current')stage=String(state.stage);state.custom.push({text:t,type:$('customType').value,kind:$('customKind').value,stage});$('customText').value='';save();$('toast').textContent=$('customKind').value==='penalty'?'تمت إضافة العقوبة وحفظها.':'تمت إضافة التحدي وحفظه.'};
-$('drawPenalty').onclick=()=>{let list=state.custom.filter(x=>x.kind==='penalty'&&(x.stage==='all'||Number(x.stage)===state.stage));if(!list.length){$('challenge').textContent='لا توجد عقوبات مخصصة لهذه المرحلة بعد. أضيفوا عقوبة متفقاً عليها أولاً.';$('toast').textContent='';return}let x=list[Math.floor(Math.random()*list.length)];$('challenge').textContent='⚖️ العقوبة المختارة: '+x.text;$('toast').textContent='تُنفّذ فقط إذا وافق الطرفان؛ ويمكن تبديلها أو تخطيها.'};$('bonusStar').onclick=()=>{if(state.round<5){$('toast').textContent='أكملوا الجولات الخمس أولاً.';return}if(state.stars[state.stage]>=3){$('toast').textContent='حصلتم بالفعل على 3 نجوم في هذه المرحلة!';return}state.stars[state.stage]=3;state.points+=2;$('toast').textContent='مبروك! حصلتم على النجمة الذهبية الثالثة ونقطتين إضافيتين.';save()};$('reset').onclick=()=>startNewNight();
-function startNewNight(){if(!confirm('بدء ليلة جديدة؟ سيتم تصفير النتائج والتقدم والعدادات، مع الاحتفاظ بالأسماء والتحديات والعقوبات المخصصة.'))return;let keep={p1Name:state.p1Name,p2Name:state.p2Name,custom:state.custom};state={stage:0,round:0,points:0,p1Name:keep.p1Name,p2Name:keep.p2Name,p1Score:0,p2Score:0,turn:'p1',jokers:3,stars:Array(10).fill(0),done:Array(10).fill(0),custom:keep.custom,used:[],stats:{p1:{challenges:0,penalties:0,skips:0,jokers:0,wins:0},p2:{challenges:0,penalties:0,skips:0,jokers:0,wins:0},ties:0}};current='';$('challenge').textContent='اضغطوا «ابدأ الجولة» لعرض أول تحدٍّ.';$('statsToast').textContent='بدأت ليلة جديدة، وإضافاتكم ما زالت محفوظة ❤️';save()}
-$('newNight').onclick=startNewNight;
-$('clearStats').onclick=()=>{if(!confirm('تصفير عدادات الإحصائيات فقط؟ لن يتم حذف التقدم أو التحديات المخصصة.'))return;state.stats={p1:{challenges:0,penalties:0,skips:0,jokers:0,wins:0},p2:{challenges:0,penalties:0,skips:0,jokers:0,wins:0},ties:0};$('statsToast').textContent='تم تصفير عدادات الإحصائيات.';save()};
-$('penaltyP1').onclick=()=>{state.stats.p1.penalties++;$('statsToast').textContent='تم تسجيل عقوبة للاعب الأول.';save()};$('penaltyP2').onclick=()=>{state.stats.p2.penalties++;$('statsToast').textContent='تم تسجيل عقوبة للشريك / الشريكة.';save()};
-$('winP1').onclick=()=>{state.stats.p1.wins++;$('statsToast').textContent='تم تسجيل فوز للاعب الأول 🏆';save()};$('winP2').onclick=()=>{state.stats.p2.wins++;$('statsToast').textContent='تم تسجيل فوز للشريك / الشريكة 🏆';save()};$('tieRound').onclick=()=>{state.stats.ties++;$('statsToast').textContent='تم تسجيل جولة تعادل 🤝';save()};
-$('showGame').onclick=()=>{$('statsPage').classList.add('hidden');document.querySelectorAll('.wrap>section.panel:not(#statsPage)').forEach(x=>x.classList.remove('hidden'));$('showGame').className='goldbtn';$('showStats').className='secondary'};
-$('showStats').onclick=()=>{$('statsPage').classList.remove('hidden');document.querySelectorAll('.wrap>section.panel:not(#statsPage)').forEach(x=>x.classList.add('hidden'));$('showStats').className='goldbtn';$('showGame').className='secondary'};
 
-$('saveNames').onclick=()=>{state.p1Name=$('player1').value.trim()||'اللاعب الأول';state.p2Name=$('player2').value.trim()||'الشريك / الشريكة';$('namesToast').textContent='تم حفظ الاسمين ❤️';save()};
-$('turn').onchange=()=>{state.turn=$('turn').value;save()};
-document.querySelectorAll('[data-score]').forEach(b=>b.onclick=()=>{let k=b.dataset.score==='p1'?'p1Score':'p2Score';state[k]=Math.max(0,(state[k]||0)+Number(b.dataset.delta));save()});
-let timerHandle=null,remaining=60;function showTimer(){let m=Math.floor(remaining/60),sec=remaining%60;$('timerDisplay').textContent=String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')}
-$('timerStart').onclick=()=>{if(timerHandle)clearInterval(timerHandle);remaining=Math.max(10,Math.min(600,Number($('timerSeconds').value)||60));showTimer();timerHandle=setInterval(()=>{remaining--;showTimer();if(remaining<=0){clearInterval(timerHandle);timerHandle=null;$('toast').textContent='⏰ انتهى وقت الجولة!'}},1000)};
-$('timerStop').onclick=()=>{if(timerHandle)clearInterval(timerHandle);timerHandle=null;remaining=Math.max(10,Math.min(600,Number($('timerSeconds').value)||60));showTimer()};
-render();showTimer();
-</script></body></html>
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --purple: #a45cff;
+  --purple-dark: #58258b;
+  --gold: #f5ca70;
+  --background: #100b18;
+  --panel: #21152f;
+  --text: #ffffff;
+  --muted: #c8b7d8;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text);
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+header {
+  text-align: center;
+  padding: 22px 12px 12px;
+}
+
+.logo {
+  color: var(--gold);
+  font-size: 30px;
+  font-weight: bold;
+  text-shadow: 0 0 18px var(--purple);
+}
+
+.subtitle {
+  color: var(--muted);
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.screen {
+  display: none;
+  padding: 14px;
+  max-width: 650px;
+  margin: auto;
+}
+
+.screen.active {
+  display: block;
+}
+
+.panel {
+  background: linear-gradient(145deg, #28183a, #191020);
+  border: 1px solid #68408b;
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 25px #0005;
+}
+
+h2 {
+  color: var(--gold);
+  text-align: center;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  color: white;
+  background: #130d1c;
+  border: 1px solid #65428a;
+  border-radius: 10px;
+  outline: none;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin: 9px 0;
+  border-radius: 12px;
+  color: white;
+  font-weight: bold;
+  background: linear-gradient(110deg, #7136b5, #a45cff);
+  box-shadow: 0 4px 14px #0005;
+}
+
+.btn.gold {
+  color: #21152a;
+  background: linear-gradient(110deg, #dcae4e, #ffe09a);
+}
+
+.btn.dark {
+  background: #382747;
+  border: 1px solid #76518f;
+}
+
+.btn:active {
+  transform: scale(.98);
+}
+
+.player-names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stage {
+  background: #2a1b39;
+  border: 1px solid #78519a;
+  border-radius: 13px;
+  padding: 15px 8px;
+  text-align: center;
+  color: white;
+}
+
+.stage.selected {
+  border: 2px solid var(--gold);
+  background: #4a2b65;
+}
+
+.question {
+  font-size: 21px;
+  line-height: 1.8;
+  text-align: center;
+  padding: 22px 10px;
+}
+
+.timer {
+  text-align: center;
+  font-size: 36px;
+  font-weight: bold;
+  color: var(--gold);
+  margin: 12px;
+}
+
+.small {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+footer {
+  text-align: center;
+  color: #8d789e;
+  font-size: 11px;
+  padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">🌙 ليلة الجرأة</div>
+  <div class="subtitle">تحدّي الشجاعة والضحك بين شخصين</div>
+</header>
+
+<!-- الرئيسية -->
+<section id="home" class="screen active">
+  <div class="panel">
+    <h2>أهلاً بكما في ليلة الجرأة</h2>
+
+    <p class="small">
+      أدخل اسمي الشريكين للبدء.
+      يمكن تغيير الأسماء لاحقاً.
+    </p>
+
+    <div class="player-names">
+      <input id="player1" placeholder="اسم الشريك الأول">
+      <input id="player2" placeholder="اسم الشريك الثاني">
+    </div>
+
+    <button class="btn gold" onclick="startSetup()">
+      ابدأ اللعبة 🔥
+    </button>
+
+    <button class="btn dark" onclick="showScreen('settings')">
+      ⚙️ الإعدادات
+    </button>
+
+    <button class="btn dark" onclick="showScreen('editor')">
+      📝 إدارة المحتوى
+    </button>
+
+    <button class="btn dark" onclick="showScreen('results')">
+      🏆 النتائج
+    </button>
+  </div>
+</section><!-- شاشة اختيار المراحل -->
+<section id="stages" class="screen">
+  <div class="panel">
+    <h2>🎯 اختيار المراحل</h2>
+    <p class="small">اختاروا المراحل التي تريدون لعبها.</p>
+    <div id="stageList" class="stage-grid"></div>
+    <button class="btn gold" onclick="beginGame()">ابدأ التحدي 🔥</button>
+    <button class="btn dark" onclick="showScreen('home')">رجوع</button>
+  </div>
+</section>
+
+<!-- شاشة اللعب -->
+<section id="game" class="screen">
+  <div class="panel">
+    <div class="small">صاحب الدور</div>
+    <h2 id="currentPlayer"></h2>
+    <div class="timer" id="timer">30</div>
+    <div class="small" id="stageName"></div>
+    <div class="question" id="questionText"></div>
+
+    <button class="btn gold" onclick="answerCorrect()">✅ إجابة صحيحة</button>
+    <button class="btn" onclick="answerWrong()">❌ إجابة خاطئة</button>
+    <button class="btn dark" onclick="skipQuestion()">⏭️ تخطي السؤال</button>
+    <button class="btn dark" onclick="pauseGame()">⏸️ إيقاف مؤقت</button>
+    <button class="btn dark" onclick="showScreen('wheel')">🎡 عجلة الحظ</button>
+    <button class="btn dark" onclick="showScreen('joker')">🃏 أوراق الجوكر</button>
+    <button class="btn dark" onclick="showScreen('surprise')">🎁 صندوق المفاجآت</button>
+    <button class="btn dark" onclick="showScreen('results')">🏆 النتائج</button>
+  </div>
+</section>
+
+<!-- شاشة العقوبات -->
+<section id="penalties" class="screen">
+  <div class="panel">
+    <h2>😈 اختيار العقوبة</h2>
+    <p class="small" id="penaltyTarget"></p>
+    <div id="penaltyList"></div>
+    <button class="btn gold" onclick="finishPenalty()">تأكيد وتنفيذ العقوبة</button>
+    <button class="btn dark" onclick="finishPenalty()">تخطي العقوبة</button>
+  </div>
+</section>
+
+<!-- عجلة الحظ -->
+<section id="wheel" class="screen">
+  <div class="panel">
+    <h2>🎡 عجلة الحظ</h2>
+    <div id="wheelFace" style="width:230px;height:230px;border-radius:50%;margin:20px auto;border:8px solid #f5c96a;background:conic-gradient(#8b45d0 0 45deg,#251333 45deg 90deg,#a45cff 90deg 135deg,#251333 135deg 180deg,#8b45d0 180deg 225deg,#251333 225deg 270deg,#a45cff 270deg 315deg,#251333 315deg);display:flex;align-items:center;justify-content:center;font-size:30px;transition:transform 3s ease-out;">
+      🌟
+    </div>
+    <h2 id="wheelResult">ماذا تخبئ العجلة؟</h2>
+    <button class="btn gold" onclick="spinWheel()">لف العجلة</button>
+    <button class="btn dark" onclick="showScreen('game')">رجوع للعبة</button>
+  </div>
+</section>
+
+<!-- أوراق الجوكر -->
+<section id="joker" class="screen">
+  <div class="panel">
+    <h2>🃏 أوراق الجوكر</h2>
+    <p class="small">اختر ورقة واحدة واكتشف المفاجأة.</p>
+    <div id="jokerCards" class="stage-grid"></div>
+    <h2 id="jokerResult"></h2>
+    <button class="btn dark" onclick="showScreen('game')">رجوع للعبة</button>
+  </div>
+</section>
+
+<!-- صندوق المفاجآت -->
+<section id="surprise" class="screen">
+  <div class="panel">
+    <h2>🎁 صندوق المفاجآت</h2>
+    <div class="question" id="surpriseText">افتح الصندوق!</div>
+    <button class="btn gold" onclick="openSurprise()">افتح الصندوق</button>
+    <button class="btn dark" onclick="showScreen('game')">رجوع للعبة</button>
+  </div>
+</section>
+
+<!-- الإعدادات -->
+<section id="settings" class="screen">
+  <div class="panel">
+    <h2>⚙️ الإعدادات</h2>
+
+    <label>اسم الشريك الأول</label>
+    <input id="editPlayer1" placeholder="الاسم الأول">
+
+    <label>اسم الشريك الثاني</label>
+    <input id="editPlayer2" placeholder="الاسم الثاني">
+
+    <label>مدة السؤال بالثواني</label>
+    <input id="timeSetting" type="number" min="5" max="180" value="30">
+
+    <label>قاعدة الدور بعد الإجابة الصحيحة</label>
+    <select id="turnSetting">
+      <option value="stay">يبقى الدور مع اللاعب الفائز</option>
+      <option value="switch">ينتقل الدور للشريك</option>
+    </select>
+
+    <button class="btn gold" onclick="saveSettings()">حفظ الإعدادات</button>
+    <button class="btn dark" onclick="showScreen('home')">رجوع</button>
+  </div>
+</section>
+
+<!-- إدارة المحتوى -->
+<section id="editor" class="screen">
+  <div class="panel">
+    <h2>📝 إدارة المحتوى</h2>
+
+    <label>اختيار المرحلة</label>
+    <select id="editStage"></select>
+
+    <label>إضافة سؤال</label>
+    <textarea id="newQuestion" placeholder="اكتب السؤال"></textarea>
+    <button class="btn" onclick="addQuestion()">إضافة السؤال</button>
+
+    <label>إضافة عقوبة</label>
+    <textarea id="newPenalty" placeholder="اكتب العقوبة"></textarea>
+    <button class="btn" onclick="addPenalty()">إضافة العقوبة</button>
+
+    <label>إنشاء مرحلة جديدة</label>
+    <input id="newStageName" placeholder="اسم المرحلة">
+    <button class="btn gold" onclick="addStage()">إنشاء المرحلة</button>
+
+    <div id="contentList"></div>
+
+    <button class="btn dark" onclick="showScreen('home')">رجوع</button>
+  </div>
+</section>
+
+<!-- النتائج -->
+<section id="results" class="screen">
+  <div class="panel">
+    <h2>🏆 النتائج النهائية</h2>
+    <div id="scoreBoard" class="question">لا توجد نتائج بعد</div>
+    <button class="btn gold" onclick="resetGame()">لعبة جديدة</button>
+    <button class="btn dark" onclick="showScreen('home')">الرئيسية</button>
+  </div>
+</section>
+
+<footer>ليلة الجرأة ©</footer><script>
+const defaultStages = [
+  {
+    name:"الصراحة",
+    questions:[
+      "ما أكثر موقف محرج مررت به؟",
+      "ما السر الذي لم تخبر به أحداً؟",
+      "ما أكثر شيء تخاف منه؟"
+    ],
+    penalties:[
+      "غنِّ مقطعاً من أغنية",
+      "قلّد صوت حيوان",
+      "احكِ موقفاً مضحكاً"
+    ]
+  },
+  {
+    name:"الجرأة",
+    questions:[
+      "تحدث لمدة دقيقة دون توقف",
+      "قل شيئاً جريئاً عن نفسك",
+      "ما أصعب تحدٍ تستطيع تنفيذه؟"
+    ],
+    penalties:[
+      "ارقص لمدة 20 ثانية",
+      "تحدث بلهجة مختلفة",
+      "امشِ كأنك عارض أزياء"
+    ]
+  },
+  {
+    name:"الضحك",
+    questions:[
+      "قل نكتة تضحك شريكك",
+      "قلّد شخصية مشهورة",
+      "اصنع وجهاً مضحكاً"
+    ],
+    penalties:[
+      "اضحك دون سبب لمدة 15 ثانية",
+      "قل جملة بصوت طفل",
+      "مثّل أنك مذيع أخبار"
+    ]
+  },
+  {
+    name:"التحدي",
+    questions:[
+      "قف على قدم واحدة 20 ثانية",
+      "اذكر 5 أشياء خلال 10 ثوانٍ",
+      "قل الحروف بالعكس قدر استطاعتك"
+    ],
+    penalties:[
+      "اعمل 5 قفزات",
+      "تحدث كأنك روبوت",
+      "نفّذ رقصة قصيرة"
+    ]
+  },
+  {
+    name:"بينكم",
+    questions:[
+      "ما أجمل صفة في شريكك؟",
+      "ما أول انطباع أخذته عنه؟",
+      "ما الشيء الذي تتمنى أن تفعلاه معاً؟"
+    ],
+    penalties:[
+      "قل مجاملة صادقة لشريكك",
+      "اذكر 3 صفات جميلة فيه",
+      "احكِ ذكرى جميلة بينكما"
+    ]
+  },
+  {
+    name:"الذكاء",
+    questions:[
+      "ما الشيء الذي له أسنان ولا يعض؟",
+      "ما الشيء الذي كلما أخذت منه كبر؟",
+      "ما العدد التالي: 2، 4، 8، 16؟"
+    ],
+    penalties:[
+      "اخترع لغزاً لشريكك",
+      "اذكر 5 بلدان بسرعة",
+      "أجب عن سؤال حسابي"
+    ]
+  },
+  {
+    name:"التمثيل",
+    questions:[
+      "مثّل أنك فزت بجائزة كبيرة",
+      "مثّل أنك رأيت شبحاً",
+      "مثّل أنك تطلب وظيفة"
+    ],
+    penalties:[
+      "مثّل مشهد بكاء",
+      "مثّل أنك تطير",
+      "قلّد شخصية كرتونية"
+    ]
+  },
+  {
+    name:"الخيال",
+    questions:[
+      "لو ربحت مليوناً ماذا ستفعل؟",
+      "لو سافرت الآن أين ستذهب؟",
+      "لو امتلكت قوة خارقة ماذا تختار؟"
+    ],
+    penalties:[
+      "اخترع قصة من 3 جمل",
+      "اختر اسماً غريباً لنفسك",
+      "تظاهر أنك قائد فضاء"
+    ]
+  },
+  {
+    name:"المواجهة",
+    questions:[
+      "ما عادة تريد تغييرها؟",
+      "ما قرار تفتخر به؟",
+      "ما الشيء الذي تتمنى تعلمه؟"
+    ],
+    penalties:[
+      "اعترف بعادة مضحكة",
+      "قل شيئاً إيجابياً عن نفسك",
+      "شارك هدفاً تريد تحقيقه"
+    ]
+  },
+  {
+    name:"النهائي",
+    questions:[
+      "ما أقوى نقطة لديك؟",
+      "ما التحدي الأصعب الذي تستطيع تنفيذه؟",
+      "اختر سؤالاً صعباً لشريكك"
+    ],
+    penalties:[
+      "نفّذ تحدياً يختاره الشريك",
+      "قدّم عرضاً مضحكاً لمدة 30 ثانية",
+      "قل اعترافاً طريفاً"
+    ]
+  }
+];
+
+function loadSaved(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value === null ? fallback : value;
+  } catch {
+    return fallback;
+  }
+}
+
+let stages = loadSaved("lj_stages", defaultStages);
+let names = loadSaved("lj_names", ["", ""]);
+let scores = [0,0];
+let selectedStages = [];
+let current = 0;
+let stageIndex = 0;
+let questionIndex = 0;
+let timerValue = 30;
+let timerInterval = null;
+let paused = false;
+let wheelRotation = 0;
+let penaltyChoice = "";
+
+const $ = id => document.getElementById(id);
+
+function saveData() {
+  localStorage.setItem("lj_stages", JSON.stringify(stages));
+  localStorage.setItem("lj_names", JSON.stringify(names));
+  localStorage.setItem("lj_scores", JSON.stringify(scores));
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(screen => {
+    screen.classList.remove("active");
+  });
+
+  $(id).classList.add("active");
+
+  if (id === "stages") renderStages();
+  if (id === "editor") renderEditor();
+  if (id === "results") renderResults();
+  if (id === "settings") {
+    $("editPlayer1").value = names[0];
+    $("editPlayer2").value = names[1];
+  }
+}
+
+function startSetup() {
+  const first = $("player1").value.trim();
+  const second = $("player2").value.trim();
+
+  if (!first || !second) {
+    alert("اكتب اسمي الشريكين أولاً.");
+    return;
+  }
+
+  names = [first, second];
+  saveData();
+  selectedStages = [];
+  showScreen("stages");
+}
+
+function renderStages() {
+  $("stageList").innerHTML = "";
+
+  stages.forEach((stage, index) => {
+    const button = document.createElement("button");
+    button.className = "stage" +
+      (selectedStages.includes(index) ? " selected" : "");
+    button.textContent = stage.name;
+
+    button.onclick = () => {
+      if (selectedStages.includes(index)) {
+        selectedStages = selectedStages.filter(i => i !== index);
+      } else {
+        selectedStages.push(index);
+      }
+
+      renderStages();
+    };
+
+    $("stageList").appendChild(button);
+  });
+}
+
+function beginGame() {
+  if (!selectedStages.length) {
+    alert("اختار مرحلة واحدة على الأقل.");
+    return;
+  }
+
+  scores = [0,0];
+  current = Math.random() < 0.5 ? 0 : 1;
+  stageIndex = 0;
+  questionIndex = 0;
+
+  showScreen("game");
+  nextQuestion();
+}
+
+function currentStage() {
+  return stages[selectedStages[stageIndex]];
+}
+
+function nextQuestion() {
+  clearInterval(timerInterval);
+  paused = false;
+
+  while (stageIndex < selectedStages.length) {
+    const stage = currentStage();
+
+    if (questionIndex < stage.questions.length) {
+      break;
+    }
+
+    stageIndex++;
+    questionIndex = 0;
+  }
+
+  if (stageIndex >= selectedStages.length) {
+    showScreen("results");
+    return;
+  }
+
+  const stage = currentStage();
+
+  $("currentPlayer").textContent = names[current];
+  $("stageName").textContent = stage.name;
+  $("questionText").textContent = stage.questions[questionIndex];
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+
+  timerValue = Math.max(
+    5,
+    Math.min(180, Number($("timeSetting").value) || 30)
+  );
+
+  $("timer").textContent = timerValue;
+
+  timerInterval = setInterval(() => {
+    if (paused) return;
+
+    timerValue--;
+    $("timer").textContent = timerValue;
+
+    if (timerValue <= 0) {
+      clearInterval(timerInterval);
+      alert("انتهى الوقت!");
+      current = 1 - current;
+      questionIndex++;
+      nextQuestion();
+    }
+  }, 1000);
+}function answerCorrect() {
+  clearInterval(timerInterval);
+
+  scores[current]++;
+  saveData();
+
+  const target = 1 - current;
+  const stage = currentStage();
+
+  $("penaltyTarget").textContent =
+    names[target] + "، اختَر عقوبة.";
+
+  $("penaltyList").innerHTML = "";
+  penaltyChoice = "";
+
+  stage.penalties.forEach(penalty => {
+    const button = document.createElement("button");
+    button.className = "btn dark";
+    button.textContent = penalty;
+
+    button.onclick = () => {
+      penaltyChoice = penalty;
+      $("penaltyTarget").textContent =
+        names[target] + " اختار: " + penalty;
+    };
+
+    $("penaltyList").appendChild(button);
+  });
+
+  showScreen("penalties");
+}
+
+function finishPenalty() {
+  if ($("turnSetting").value === "switch") {
+    current = 1 - current;
+  }
+
+  questionIndex++;
+  showScreen("game");
+  nextQuestion();
+}
+
+function answerWrong() {
+  clearInterval(timerInterval);
+  current = 1 - current;
+  questionIndex++;
+  nextQuestion();
+}
+
+function skipQuestion() {
+  clearInterval(timerInterval);
+  current = 1 - current;
+  questionIndex++;
+  nextQuestion();
+}
+
+function pauseGame() {
+  paused = !paused;
+
+  alert(
+    paused
+      ? "تم إيقاف المؤقت."
+      : "تم استئناف المؤقت."
+  );
+}
+
+function saveSettings() {
+  const first = $("editPlayer1").value.trim();
+  const second = $("editPlayer2").value.trim();
+
+  if (!first || !second) {
+    alert("يجب إدخال اسمي الشريكين.");
+    return;
+  }
+
+  names = [first, second];
+
+  const duration = Math.max(
+    5,
+    Math.min(180, Number($("timeSetting").value) || 30)
+  );
+
+  $("timeSetting").value = duration;
+
+  saveData();
+  alert("تم حفظ الإعدادات والأسماء.");
+  showScreen("home");
+}
+
+function spinWheel() {
+  const prizes = [
+    "اختر سؤالاً لشريكك",
+    "احصل على نقطة إضافية",
+    "نفّذ عقوبة",
+    "تخطَّ السؤال",
+    "اسحب بطاقة جوكر",
+    "احتفظ بالدور"
+  ];
+
+  const result = prizes[
+    Math.floor(Math.random() * prizes.length)
+  ];
+
+  wheelRotation += 1440 + Math.floor(Math.random() * 360);
+
+  $("wheelFace").style.transform =
+    "rotate(" + wheelRotation + "deg)";
+
+  $("wheelResult").textContent = "🎉 " + result;
+}
+
+function renderJokers() {
+  const cards = ["🃏","🎴","🌟","🎭","🎁","✨"];
+
+  const results = [
+    "احصل على نقطة إضافية",
+    "تخطَّ عقوبة واحدة",
+    "اختر سؤالاً للشريك",
+    "نفّذ تحدياً مفاجئاً",
+    "احتفظ بالدور",
+    "اسحب بطاقة أخرى"
+  ];
+
+  $("jokerCards").innerHTML = "";
+  $("jokerResult").textContent = "";
+
+  cards.forEach((card, index) => {
+    const button = document.createElement("button");
+    button.className = "stage";
+    button.style.fontSize = "30px";
+    button.textContent = card;
+
+    button.onclick = () => {
+      $("jokerResult").textContent = results[index];
+
+      $("jokerCards").querySelectorAll("button").forEach(b => {
+        b.disabled = true;
+      });
+    };
+
+    $("jokerCards").appendChild(button);
+  });
+}
+
+function openSurprise() {
+  const surprises = [
+    "🎉 ربحت نقطة إضافية!",
+    "🎭 قلّد شخصية مشهورة!",
+    "🃏 اسحب بطاقة جوكر!",
+    "😈 اختر عقوبة لشريكك!",
+    "🌟 احتفظ بدورك!"
+  ];
+
+  $("surpriseText").textContent =
+    surprises[Math.floor(Math.random() * surprises.length)];
+      }function renderEditor() {
+  $("editStage").innerHTML = "";
+
+  stages.forEach((stage, index) => {
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = stage.name;
+    $("editStage").appendChild(option);
+  });
+
+  renderContentList();
+}
+
+function addQuestion() {
+  const index = Number($("editStage").value);
+  const value = $("newQuestion").value.trim();
+
+  if (!value) {
+    alert("اكتب السؤال أولاً.");
+    return;
+  }
+
+  stages[index].questions.push(value);
+  $("newQuestion").value = "";
+
+  saveData();
+  renderContentList();
+  alert("تمت إضافة السؤال.");
+}
+
+function addPenalty() {
+  const index = Number($("editStage").value);
+  const value = $("newPenalty").value.trim();
+
+  if (!value) {
+    alert("اكتب العقوبة أولاً.");
+    return;
+  }
+
+  stages[index].penalties.push(value);
+  $("newPenalty").value = "";
+
+  saveData();
+  renderContentList();
+  alert("تمت إضافة العقوبة.");
+}
+
+function addStage() {
+  const name = $("newStageName").value.trim();
+
+  if (!name) {
+    alert("اكتب اسم المرحلة.");
+    return;
+  }
+
+  stages.push({
+    name: name,
+    questions: [],
+    penalties: []
+  });
+
+  $("newStageName").value = "";
+
+  saveData();
+  renderEditor();
+  alert("تم إنشاء المرحلة.");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function renderContentList() {
+  const index = Number($("editStage").value || 0);
+  const stage = stages[index];
+
+  if (!stage) {
+    $("contentList").innerHTML = "";
+    return;
+  }
+
+  let html = "<h3>الأسئلة</h3>";
+
+  stage.questions.forEach((question, i) => {
+    html += `
+      <p>${escapeHTML(question)}
+      <button onclick="deleteQuestion(${index},${i})">حذف</button></p>
+    `;
+  });
+
+  html += "<h3>العقوبات</h3>";
+
+  stage.penalties.forEach((penalty, i) => {
+    html += `
+      <p>${escapeHTML(penalty)}
+      <button onclick="deletePenalty(${index},${i})">حذف</button></p>
+    `;
+  });
+
+  html += `
+    <button class="btn dark" onclick="renameStage(${index})">
+      تغيير اسم المرحلة
+    </button>
+    <button class="btn dark" onclick="deleteStage(${index})">
+      حذف المرحلة
+    </button>
+  `;
+
+  $("contentList").innerHTML = html;
+}
+
+function deleteQuestion(stage, index) {
+  stages[stage].questions.splice(index, 1);
+  saveData();
+  renderContentList();
+}
+
+function deletePenalty(stage, index) {
+  stages[stage].penalties.splice(index, 1);
+  saveData();
+  renderContentList();
+}
+
+function renameStage(index) {
+  const name = prompt(
+    "اكتب الاسم الجديد للمرحلة:",
+    stages[index].name
+  );
+
+  if (!name || !name.trim()) return;
+
+  stages[index].name = name.trim();
+  saveData();
+  renderEditor();
+}
+
+function deleteStage(index) {
+  if (stages.length <= 1) {
+    alert("يجب أن تبقى مرحلة واحدة على الأقل.");
+    return;
+  }
+
+  if (!confirm("هل تريد حذف هذه المرحلة؟")) return;
+
+  stages.splice(index, 1);
+  saveData();
+  renderEditor();
+}
+
+function renderResults() {
+  const winner = scores[0] === scores[1]
+    ? "تعادل!"
+    : names[scores[0] > scores[1] ? 0 : 1] + " هو الفائز!";
+
+  $("scoreBoard").innerHTML = `
+    <h2>${escapeHTML(winner)}</h2>
+    <p>${escapeHTML(names[0])}: ${scores[0]} نقطة</p>
+    <p>${escapeHTML(names[1])}: ${scores[1]} نقطة</p>
+  `;
+}
+
+function resetGame() {
+  clearInterval(timerInterval);
+
+  scores = [0,0];
+  selectedStages = [];
+  stageIndex = 0;
+  questionIndex = 0;
+
+  saveData();
+
+  $("player1").value = names[0];
+  $("player2").value = names[1];
+
+  showScreen("home");
+}
+
+$("editStage").addEventListener("change", renderContentList);
+
+$("player1").value = names[0];
+$("player2").value = names[1];
+
+renderJokers();
+saveData();
+</script>
+
+</body>
+</html>
